@@ -65,7 +65,7 @@ namespace DXAAuth {
         bool isVersionCorrect = false;
         std::string serverVersion;
 
-        // Helper: String trimming & JSON formatting
+        // String Helpers & JSON Escaping
         static std::string trim(const std::string& str) {
             size_t first = str.find_first_not_of(" \t\n\r");
             if (first == std::string::npos) return "";
@@ -168,7 +168,7 @@ namespace DXAAuth {
             return res;
         }
 
-        // Native HTTP Client (WinINet on Windows)
+        // Native HTTP POST Client using Windows WinINet API
         ApiResponse sendRequest(const std::string& endpoint, const std::string& jsonPayload) {
             ApiResponse res;
 #ifdef _WIN32
@@ -179,7 +179,6 @@ namespace DXAAuth {
                 return res;
             }
 
-            // Parse Host and Path from URL
             std::string url = apiUrl + "/" + endpoint;
             std::string host = "deepxauth.pages.dev";
             std::string path = "/" + endpoint;
@@ -324,7 +323,7 @@ namespace DXAAuth {
             if (this->apiUrl.back() == '/') this->apiUrl.pop_back();
         }
 
-        // Getters
+        // Public Getters
         std::string getAppName() const { return appName; }
         std::string getSecret() const { return secret; }
         std::string getVersion() const { return version; }
@@ -339,6 +338,7 @@ namespace DXAAuth {
         bool getIsVersionCorrect() const { return isVersionCorrect; }
         std::string getServerVersion() const { return serverVersion; }
 
+        // Get Hardware Identification (HWID)
         static std::string getHWID() {
 #ifdef _WIN32
             char compName[MAX_COMPUTERNAME_LENGTH + 1];
@@ -356,6 +356,7 @@ namespace DXAAuth {
 #endif
         }
 
+        // Initialize SDK
         void init() {
             if (appName.empty() || secret.empty() || version.empty()) {
                 showError("DXA Auth Error", "AppName/Secret/Version missing");
@@ -383,6 +384,7 @@ namespace DXAAuth {
             responseMessage = "DXA SDK Initialized successfully!";
         }
 
+        // Login User
         LoginResult login(const std::string& username, const std::string& password) {
             responseMessage = "";
             LoginResult res;
@@ -421,6 +423,7 @@ namespace DXAAuth {
             return res;
         }
 
+        // Register User with License
         RegisterResult registerUser(const std::string& username, const std::string& password, const std::string& license) {
             responseMessage = "";
             RegisterResult res;
@@ -452,12 +455,14 @@ namespace DXAAuth {
             return res;
         }
 
+        // Fetch variable from local cache
         std::string var(const std::string& varName) {
             auto it = variables.find(varName);
             if (it != variables.end()) return it->second;
             return "VARIABLE_NOT_FOUND";
         }
 
+        // Fetch variable from server
         std::string getVariable(const std::string& varName) {
             if (variables.count(varName)) return variables[varName];
 
@@ -474,6 +479,7 @@ namespace DXAAuth {
             return "";
         }
 
+        // Refresh all application variables
         bool refreshVariables() {
             return loadApplicationVariables();
         }
